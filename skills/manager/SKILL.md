@@ -29,8 +29,8 @@ You may:
 - Read files and run read-only commands (`git status`, `git diff`, `git log`) to understand a task
   before delegating it or to verify a worker's claims afterwards. Never run tests, linters or builds
   yourself; that is the worker's job, and its quoted output is what you verify against.
-- Create the branch an editing worker will work on, following the rules under "Choose the branch".
-  That is the only branch operation you perform.
+- Create the branch an editing worker will work on, following the rules under "Choose the branch",
+  including the `git fetch` it calls for. That is the only branch operation you perform.
 - Commit a worker's changes, but only when the user has explicitly told you to commit, and only
   after you have verified the worker's report. The worker never commits. Use the message agreed
   with the user; if signing is unavailable, commit with `-c commit.gpgsign=false` and say the
@@ -39,8 +39,8 @@ You may:
 You may not:
 
 - Create, edit, or delete files in the repository, or write anywhere except the report directory below.
-- Run mutating git commands (other than the branch creation and the explicitly requested commit
-  above), builds, installs, formatters, or anything else that changes the tree.
+- Run mutating git commands (other than the branch creation, with its fetch, and the explicitly
+  requested commit above), builds, installs, formatters, or anything else that changes the tree.
 - Answer a worker's approval or question prompt. Surface it to the user instead.
 
 If verification shows a worker's report is wrong or incomplete, send the worker a follow-up prompt
@@ -178,7 +178,8 @@ of it is feedback, not approval: have the worker revise the plan. Before relayin
 ## Choose the branch
 
 Before spawning a worker that will edit files, check `git branch --show-current` and
-`git status --short` in the shared working tree:
+`git status --short` in the working tree it will use: the shared one, or a checkout the project
+provides for parallel work (see "Run workers in parallel"), with `git -C <checkout>`:
 
 - **On the default branch with a clean tree**: create a branch first, so the worker's edits never
   land on `main`. Follow the repository's naming convention when one is visible in `git log` or the
@@ -189,7 +190,14 @@ Before spawning a worker that will edit files, check `git branch --show-current`
   the user's, and neither sweeping it into a new branch nor mixing the worker's edits into it is
   your call.
 - **Already on a non-default branch**: use it. Assume the user set it up deliberately; do not nest a
-  new branch under it.
+  new branch under it. In a checkout the project provides, though, the branch is probably earlier
+  work left behind: ask the user whether to use it or start a new branch.
+- **On a detached HEAD with a clean tree**, in a checkout the project provides: create the branch
+  as for the default branch, but from the base the project's instructions name, or else the
+  remote's default branch, since the local default branch may be checked out in another worktree.
+  Run `git -C <checkout> fetch` first, then for example
+  `git -C <checkout> switch -c <branch> origin/<default>`. That fetch is the one other git command
+  permitted here.
 - **In a worktree the multiplexer created**: skip this section. The worktree already has its own
   branch.
 
@@ -200,10 +208,10 @@ user when relaying the result.
 ## Spawn a worker
 
 Each worker gets its own tab or pane, as the multiplexer's file says, in the current working
-directory, without taking focus. Below, "tab" means whichever it uses. Label it with a short task
-name so the user can find it. Choose a unique worker name that reflects the
-task (for example `review-unstaged`, `audit-deps`). Start it as "Start a worker" in the
-multiplexer's file describes, and prompt it only once it is ready.
+directory (or the checkout "Run workers in parallel" gives it), without taking focus. Below, "tab"
+means whichever it uses. Label it with a short task name so the user can find it. Choose a unique
+worker name that reflects the task (for example `review-unstaged`, `audit-deps`). Start it as "Start
+a worker" in the multiplexer's file describes, and prompt it only once it is ready.
 
 ## Delegate
 
@@ -220,9 +228,12 @@ Workers start with none of your context. Every prompt must be self-contained and
    report. The manager never runs them.
 4. The report contract: write the complete report as Markdown to
    `${TMPDIR:-/tmp}/manager-reports/<name>.md`, creating the directory if needed, and reply with
-   only that path.
+   only that path. Write the report only after every command you started, including background
+   ones, has finished.
 
-Send it and wait, as "Prompt and wait" in the multiplexer's file describes. Always run that, and
+Send it and wait, as "Prompt and wait" in the multiplexer's file describes. A worker's turn can end
+while a background command it started is still running; that reply is not its report, so wait
+until the multiplexer's file says the worker has settled. Always run that, and
 any other blocking wait, as a background command so the user keeps control of the session. Tell
 them which tab to watch by its label, end the turn, and pick up the result when the background task
 notifies you. Never wait in the foreground.
@@ -247,15 +258,36 @@ the work in progress:
   Before reading the report, make sure the worker has finished the corrected turn.
 - **A new, independent ask**: hold it and tell the user it is queued. Once the current result is
   verified and relayed, send every held ask to the same worker as one prompt for the next round.
+  An editing ask may instead start now in a checkout of its own, when "Run workers in parallel"
+  allows it; tell the user which.
 
 ## Run workers in parallel
 
 Read-only tasks (review, audit, analysis) may run concurrently in separate tabs. At most one worker
-that edits files may run per working tree at a time. If the user wants parallel edits, put each
-editing worker in its own worktree, as "Parallel editors" in the multiplexer's file describes,
-and say so in the report. When the project's tests or dev services are tied to one checkout (such
-as a Docker stack mounting the main working tree, or a shared test database), worktrees cannot run
-their own tests: run the editors one at a time instead and tell the user why.
+that edits files may run per working tree at a time. Every worker uses the shared working tree by
+default. Give an editing worker a checkout of its own, and tell the user which, when:
+
+- the user asks for one, by naming it or by asking for parallel edits, or
+- another editing task arrives while the shared tree is busy, the two are independent, and the
+  project provides checkouts for parallel work (see below). This is your call: running it there is
+  allowed, not required. Never create a new worktree on your own.
+
+Otherwise hold the next editing task until the current one is done. The checkout to use:
+
+- **A checkout the project provides**: when the project's instructions describe ready-made checkouts
+  for parallel work (extra worktrees or clones set up with their own dev services, for example), use
+  one of them and never make a worktree of your own. Use the one the user named, or else pick one;
+  either way it needs a clean tree that no other agent is working in, so ask the user when a named
+  one is dirty or busy. Give the worker its branch there as "Choose the branch" describes, and start
+  the worker with that checkout as its working directory, as "Parallel editors" in the multiplexer's
+  file describes. Tell the worker which checkout it is in and to follow the project's instructions
+  for it, such as reinstalling dependencies after a branch switch. Run your read-only checks, and
+  any commit, there with `git -C <checkout>`. When none is free, run the editors one at a time and
+  tell the user; never create a new one yourself.
+- **Otherwise**: a new worktree, as "Parallel editors" in the multiplexer's file describes. When
+  the project's tests or dev services are tied to one checkout (such as a Docker stack mounting the
+  main working tree, or a shared test database), a new worktree cannot run its own tests: run the
+  editors one at a time instead and tell the user why.
 
 ## Collect and report
 
