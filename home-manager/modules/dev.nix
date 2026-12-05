@@ -8,7 +8,6 @@
 {
 
   imports = [
-    ./herdr.nix
     ./skills.nix
   ];
 

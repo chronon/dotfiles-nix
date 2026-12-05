@@ -9,7 +9,6 @@ let
   orbTools = [
     "claude"
     "codex"
-    "herdr"
     "pi"
     "tuios"
   ];

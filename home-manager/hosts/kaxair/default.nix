@@ -29,11 +29,6 @@
   };
 
   programs.fish.functions = {
-    dvh.body = ''
-      set -l machine $argv[1]
-      test -n "$machine"; or set machine dev-main
-      ssh -t kanzi /usr/local/bin/orb -m $machine fish -lc herdr
-    '';
     sysgc.body = ''
       nix-env -p ~/.local/state/nix/profiles/home-manager --delete-generations +5
       and sudo nix-env -p /nix/var/nix/profiles/system --delete-generations +5

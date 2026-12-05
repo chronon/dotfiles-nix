@@ -79,8 +79,7 @@ frontmatter the standard requires, and `$ARGUMENTS` substitution is a Claude Cod
 describe expected input in prose so a skill still works without it.
 
 Cloudflare's skills are linked from the `cloudflare-skills` input on dev hosts (subset listed in
-`skills.nix`), so `nix flake update` keeps them current. The herdr skill is linked the same way from the
-installed herdr package (`share/skills/herdr/herdr`), so it always matches the herdr version.
+`skills.nix`), so `nix flake update` keeps them current.
 
 Cloudflare MCP is per project: each Cloudflare project's `.mcp.json` and `.codex/config.toml`
 define a `cloudflare` server at `https://mcp.cloudflare.com/mcp` that sends `CLOUDFLARE_MCP_TOKEN`

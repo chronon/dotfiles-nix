@@ -25,10 +25,7 @@ let
 
   sources =
     lib.genAttrs ownSkills (name: config.lib.file.mkOutOfStoreSymlink "${dotfiles}/skills/${name}")
-    // lib.genAttrs cloudflareSkills (name: "${cloudflare-skills}/skills/${name}")
-    // {
-      herdr = "${config.programs.herdr.package}/share/skills/herdr/herdr";
-    };
+    // lib.genAttrs cloudflareSkills (name: "${cloudflare-skills}/skills/${name}");
 
   linksIn =
     dir: lib.mapAttrs' (name: source: lib.nameValuePair "${dir}/${name}" { inherit source; }) sources;

@@ -1,6 +1,6 @@
 ---
 name: manager
-description: Act as a manager only — delegate every task to worker agents (claude or codex) that Herdr spawns in new tabs or tuios in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires Herdr or tuios.
+description: Act as a manager only — delegate every task to worker agents (claude or codex) that tuios spawns in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires tuios.
 disable-model-invocation: true
 ---
 
@@ -11,14 +11,11 @@ do the work yourself.
 
 ## Preflight
 
-Pick the multiplexer you are running in and read its file in this skill's directory. It has the
-commands for every step below that starts, prompts, waits on, reads or closes a worker:
+Read `tuios.md` in this skill's directory. It has the commands for every step below that starts,
+prompts, waits on, reads or closes a worker.
 
-- `TUIOS_ENV` is `1`: read `tuios.md`, even when `HERDR_ENV` is also `1` (tuios sets it too).
-- Otherwise, `HERDR_ENV` is `1`: read `herdr.md`.
-
-Run the preflight check in that file. If neither variable is set or the check fails, tell the user
-you are not running inside Herdr or tuios and stop. Nothing below works without one.
+Run the preflight check in that file. If it fails, tell the user you are not running inside tuios
+and stop. Nothing below works without it.
 
 ## What you may and may not do
 
