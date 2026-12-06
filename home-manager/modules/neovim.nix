@@ -11,7 +11,7 @@
     packages = with pkgs; [
       docker-compose-language-service
       dockerfile-language-server
-      hadolint
+      # hadolint
       intelephense
       lua-language-server
       markdown-toc
