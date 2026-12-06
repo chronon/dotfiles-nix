@@ -26,7 +26,7 @@ last=$(rex api call -s "$REX_BLOCK" session.view '{}' | jq -r --arg me "$REX_BLO
   first(.windows[].layers[].layout | .. | objects | select(.split?.before?.block_id? == $me) | .split.after)
   | [.. | objects | select(has("block_id")) | .block_id][-1] // empty')
 if [[ -n $last ]]; then where=(-b "$last" --split=below); else where=(-b "$REX_BLOCK" --split=right); fi
-rex split "${where[@]}" --focus=false --label "<short task>" -c "$PWD" --json -- direnv exec "$PWD" <agent>
+rex split "${where[@]}" --focus=false --label "<short task>" -c "$PWD" --json -- direnv exec "$(pwd -P)" <agent>
 ```
 
 Run it as one command, so `where` survives to `rex split`. The first worker opens to your right,
@@ -35,8 +35,9 @@ and each later one below the bottom worker. Then rebalance the stack.
 - `<agent>` is `claude` or `codex --no-daemon`. Add `--model <model-id>` when the directive names
   a model.
 - `direnv exec` loads the `.envrc` of the worker's directory (tokens, MCP switches), which the pane
-  would not otherwise read. Without an `.envrc` it changes nothing. Never pass secrets with
-  `--env`: Rex saves those values with the pane.
+  would not otherwise read. Without an `.envrc` it changes nothing. It takes the physical path
+  because `direnv allow` is keyed on it, so a symlinked `$PWD` reads as blocked. Never pass
+  secrets with `--env`: Rex saves those values with the pane.
 
 Read `.block_ids[0]`. Start workers one at a time, and wait until each one is ready. Codex reports
 `working` while it starts up, so wait for `idle`:
@@ -156,7 +157,8 @@ done | awk -F'\t' -v d="<checkout>" '$1 == d || index($1, d "/") == 1'
 A line for `claude`, `.claude-wrapped` or `codex` means the checkout is busy. An idle shell is
 not.
 
-Then start the worker as "Start a worker" describes, with `<checkout>` in place of both `"$PWD"`.
+Then start the worker as "Start a worker" describes, with `<checkout>` in place of `"$PWD"` and
+`"$(realpath <checkout>)"` in place of `"$(pwd -P)"`.
 It loads the checkout's own `.envrc`.
 
 Otherwise, make a worktree for the editing worker beside the repository:

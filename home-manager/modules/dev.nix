@@ -2,6 +2,7 @@
   config,
   pkgs,
   dotfiles,
+  hostname,
   rex,
   ...
 }:
@@ -33,7 +34,15 @@
     })
   ];
 
-  services.rex.enable = true;
+  services.rex = {
+    enable = true;
+    tailscale = {
+      enable = true;
+      hostname = "rex-${hostname}";
+      advertiseTags = [ "tag:rex" ];
+      allowTailnetMembers = true;
+    };
+  };
 
   programs.direnv = {
     enable = true;

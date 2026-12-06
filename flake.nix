@@ -51,7 +51,7 @@
             config.allowUnfree = true;
           };
           extraSpecialArgs = {
-            inherit cloudflare-skills rex;
+            inherit cloudflare-skills rex hostname;
             dotfiles = "${homeDirectory}/dotfiles";
           };
           modules = [

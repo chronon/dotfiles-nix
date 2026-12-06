@@ -92,7 +92,12 @@ as a bearer token, and the directory tree's `.envrc` sets that to the owning acc
 
 ## Rex
 
-Dev hosts run Rex's server as the systemd user service `rex`, from the `rex` flake input.
+Dev hosts run Rex's server as the systemd user service `rex`, from the `rex` flake input. It also
+joins the tailnet through Rex's built-in Tailscale as `rex-<hostname>` (no tailscaled in the VM),
+so Rex for iOS reaches it at `https://rex-<hostname>.<tailnet>.ts.net`. The node is tagged
+`tag:rex`, which the tailnet policy (`~/machines/homelab/tailscale`) lets only `one@chronon.com`
+and `silklag@passkey` reach on tcp:443 and never lets initiate connections; Rex admits any caller
+the policy allows.
 
 - A rebuild keeps the old server running, so sessions survive; an upgrade takes effect on
   `systemctl --user restart rex`. Claude panes resume after a restart; Codex panes come back as
