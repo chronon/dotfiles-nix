@@ -3,7 +3,7 @@
 # Full dev environment bootstrap for a fresh Linux machine.
 # Installs Nix, links this dotfiles repo to the mounted Mac checkout (or clones
 # it from GitHub when there's no mount), sets up rootless Docker, and applies
-# the home-manager configuration.
+# the home-manager configuration, then makes fish the login shell.
 #
 # Run as your normal (non-root) user from a real login shell, safe to re-run.
 
@@ -136,6 +136,17 @@ fi
 echo "Building home-manager configuration..."
 cd "$DOTFILES_DIR"
 ./build.sh
+
+# --- 8. fish as the login shell ----------------------------------------------
+# Rex starts the passwd shell and resumes programs through it, which fails if
+# bash hands off to fish from its startup files.
+
+readonly FISH_SHELL="$HOME/.nix-profile/bin/fish"
+if [[ $(getent passwd "$USER" | cut -d: -f7) != "$FISH_SHELL" ]]; then
+  echo "Setting login shell to $FISH_SHELL..."
+  grep -qxF "$FISH_SHELL" /etc/shells || echo "$FISH_SHELL" | sudo tee -a /etc/shells >/dev/null
+  sudo chsh -s "$FISH_SHELL" "$USER"
+fi
 
 echo
 echo "Dev environment ready. Open a new shell to pick up Nix and the new config."

@@ -2,6 +2,7 @@
   config,
   pkgs,
   dotfiles,
+  rex,
   ...
 }:
 
@@ -9,6 +10,7 @@
 
   imports = [
     ./skills.nix
+    rex.homeManagerModules.default
   ];
 
   home.packages = with pkgs; [
@@ -31,6 +33,8 @@
     })
   ];
 
+  services.rex.enable = true;
+
   programs.direnv = {
     enable = true;
     silent = true;
@@ -44,18 +48,12 @@
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/claude/settings.dev.json";
   home.file.".claude/keybindings.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/claude/keybindings.json";
+  home.file.".codex/hooks.json".source =
+    config.lib.file.mkOutOfStoreSymlink "${dotfiles}/codex/hooks.dev.json";
 
   xdg.configFile."tuios".source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/tuios";
 
-  programs.bash = {
-    enable = true;
-    initExtra = ''
-      if [[ $- == *i* && -z ''${INSIDE_FISH-} ]] && command -v fish >/dev/null; then
-        export INSIDE_FISH=1
-        exec fish
-      fi
-    '';
-  };
+  programs.bash.enable = true;
 
   programs.fish.interactiveShellInit = ''
     set -gx DOCKER_HOST "unix:///run/user/"(id -u)"/docker.sock"
