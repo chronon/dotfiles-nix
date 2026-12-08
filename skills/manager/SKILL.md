@@ -1,6 +1,6 @@
 ---
 name: manager
-description: Act as a manager only — delegate every task to worker agents (claude or codex) that tuios or Rex spawns in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires tuios or Rex.
+description: Act as a manager only — delegate every task to worker agents (claude or codex) that Rex spawns in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires Rex.
 disable-model-invocation: true
 ---
 
@@ -11,12 +11,9 @@ do the work yourself.
 
 ## Preflight
 
-Pick the multiplexer file in this skill's directory: `tuios.md` when `$TUIOS_ENV` is `1`, else
-`rex.md` when `$REX_BLOCK` is set. tuios wins when both are set, because a tuios running inside a
-Rex pane passes `$REX_BLOCK` on to its own panes. If neither is set, tell the user you are not
-running inside tuios or Rex and stop.
+If `$REX_BLOCK` is not set, tell the user you are not running inside Rex and stop.
 
-Read that file. It has the commands for every step below that starts, prompts, waits on, reads or
+Read `rex.md` in this skill's directory. It has the commands for every step below that starts, prompts, waits on, reads or
 closes a worker. Below, "the multiplexer's file" means it.
 
 Run the preflight check in that file. If it fails, tell the user what failed and stop. Nothing

@@ -10,7 +10,6 @@ let
     "claude"
     "codex"
     "pi"
-    "tuios"
   ];
 in
 {

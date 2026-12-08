@@ -23,7 +23,6 @@
     codex
     hcloud
     dig
-    tuios
     (playwright-mcp.override {
       playwright-driver = playwright-driver // {
         browsers = playwright-driver.selectBrowsers {
@@ -59,8 +58,6 @@
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/claude/keybindings.json";
   home.file.".codex/hooks.json".source =
     config.lib.file.mkOutOfStoreSymlink "${dotfiles}/codex/hooks.dev.json";
-
-  xdg.configFile."tuios".source = config.lib.file.mkOutOfStoreSymlink "${dotfiles}/tuios";
 
   programs.bash.enable = true;
 

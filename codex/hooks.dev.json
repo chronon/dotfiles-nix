@@ -4,96 +4,10 @@
       {
         "hooks": [
           {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      },
-      {
-        "hooks": [
-          {
             "type": "command",
             "command": "/bin/sh -c 'rex __internal session-start --agent codex 2>/dev/null || true'",
             "timeout": 5,
             "statusMessage": "Loading Rex terminal context"
-          }
-        ]
-      }
-    ],
-    "UserPromptSubmit": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PreToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PermissionRequest": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "PostToolUse": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 5,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "Interrupt": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 2,
-            "type": "command"
-          }
-        ]
-      }
-    ],
-    "SessionEnd": [
-      {
-        "hooks": [
-          {
-            "command": "tuios agent-hook codex --integration 1",
-            "timeout": 2,
-            "type": "command"
           }
         ]
       }

@@ -67,7 +67,6 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
 
 - `nvim/` → `~/.config/nvim`
 - `zed/` → `~/.config/zed`
-- `tuios/` → `~/.config/tuios` (dev hosts)
 - `claude/settings.dev.json` → `~/.claude/settings.json`, `codex/hooks.dev.json` →
   `~/.codex/hooks.json` (dev hosts; tools that install hooks write through into the repo)
 - `skills/` → `~/.claude/skills`, `~/.agents/skills`
