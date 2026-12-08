@@ -24,6 +24,9 @@ in
       (writeShellScriptBin "tailscale" ''
         exec /Applications/Tailscale.app/Contents/MacOS/Tailscale "$@"
       '')
+      (writeShellScriptBin "rex" ''
+        exec "${config.home.homeDirectory}/Library/Application Support/com.superlogical.rex/RexServer/Versions/Current/Rex Server.app/Contents/MacOS/rex" "$@"
+      '')
     ];
 
     file = {
@@ -35,6 +38,8 @@ in
       };
     };
   };
+
+  programs.ssh.includes = [ "~/.orbstack/ssh/config" ];
 
   programs.zsh = {
     enable = true;

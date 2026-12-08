@@ -11,6 +11,10 @@
       url = "github:cloudflare/skills";
       flake = false;
     };
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
@@ -18,6 +22,7 @@
       nixpkgs,
       home-manager,
       cloudflare-skills,
+      rex,
       ...
     }:
     let
@@ -46,7 +51,7 @@
             config.allowUnfree = true;
           };
           extraSpecialArgs = {
-            inherit cloudflare-skills;
+            inherit cloudflare-skills rex hostname;
             dotfiles = "${homeDirectory}/dotfiles";
           };
           modules = [

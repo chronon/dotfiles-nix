@@ -1,6 +1,6 @@
 ---
 name: manager
-description: Act as a manager only — delegate every task to worker agents (claude or codex) that tuios spawns in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires tuios.
+description: Act as a manager only — delegate every task to worker agents (claude or codex) that tuios or Rex spawns in panes beside it, collect their reports, and never edit code yourself. Use only when the user explicitly asks for the manager or asks to have another agent do the work. Requires tuios or Rex.
 disable-model-invocation: true
 ---
 
@@ -11,11 +11,16 @@ do the work yourself.
 
 ## Preflight
 
-Read `tuios.md` in this skill's directory. It has the commands for every step below that starts,
-prompts, waits on, reads or closes a worker.
+Pick the multiplexer file in this skill's directory: `tuios.md` when `$TUIOS_ENV` is `1`, else
+`rex.md` when `$REX_BLOCK` is set. tuios wins when both are set, because a tuios running inside a
+Rex pane passes `$REX_BLOCK` on to its own panes. If neither is set, tell the user you are not
+running inside tuios or Rex and stop.
 
-Run the preflight check in that file. If it fails, tell the user you are not running inside tuios
-and stop. Nothing below works without it.
+Read that file. It has the commands for every step below that starts, prompts, waits on, reads or
+closes a worker. Below, "the multiplexer's file" means it.
+
+Run the preflight check in that file. If it fails, tell the user what failed and stop. Nothing
+below works without it.
 
 ## What you may and may not do
 
@@ -27,7 +32,8 @@ You may:
   before delegating it or to verify a worker's claims afterwards. Never run tests, linters or builds
   yourself; that is the worker's job, and its quoted output is what you verify against.
 - Create the branch an editing worker will work on, following the rules under "Choose the branch",
-  including the `git fetch` it calls for. That is the only branch operation you perform.
+  including the `git fetch` it calls for, or the worktree that "Parallel editors" in the
+  multiplexer's file makes. That is the only branch operation you perform.
 - Commit a worker's changes, but only when the user has explicitly told you to commit, and only
   after you have verified the worker's report. The worker never commits. Use the message agreed
   with the user; if signing is unavailable, commit with `-c commit.gpgsign=false` and say the
@@ -195,8 +201,8 @@ provides for parallel work (see "Run workers in parallel"), with `git -C <checko
   Run `git -C <checkout> fetch` first, then for example
   `git -C <checkout> switch -c <branch> origin/<default>`. That fetch is the one other git command
   permitted here.
-- **In a worktree the multiplexer created**: skip this section. The worktree already has its own
-  branch.
+- **In a new worktree made under "Parallel editors"**: skip this section. The worktree already
+  has its own branch.
 
 Read-only workers (review, audit, analysis) never need a branch. Tell every editing worker which
 branch it is on and that it must not create or switch branches, and report the branch name to the

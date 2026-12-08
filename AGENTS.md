@@ -43,9 +43,12 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
 - `home-manager/modules/`
   - `base.nix` — imported by every host
   - `workstation.nix` — GUI extras layered on `base` (kanzi, kaxair)
-  - `dev.nix` — headless extras layered on `base` (gcc, rootless Docker host, bash→fish, agent
-    harnesses, agent skills via `skills.nix`)
-  - `macos.nix` — kanzi only: 1Password agent socket, Homebrew paths, Sublime Merge, orb shims
+  - `dev.nix` — headless extras layered on `base` (gcc, rootless Docker host, agent harnesses,
+    agent skills via `skills.nix`, Rex server). fish is the login shell, set by `dev-init.sh`
+    rather than a `.bashrc` handoff, because Rex resumes programs through the passwd shell.
+  - `macos.nix` — kanzi only: 1Password agent socket, Homebrew paths, Sublime Merge, orb shims,
+    OrbStack's ssh config (Rex for Mac reaches dev-main's server at `ssh://dev-main@orb`), and a
+    `rex` wrapper for the CLI bundled with Rex for Mac, which only Rex's own terminals put on `PATH`
   - `neovim.nix` — installs Neovim's language servers, formatters, linters and tree-sitter CLI from
     nixpkgs. Mason is disabled, so a new server or tool goes in this list. Plugins are synced by
     hand with `:Lazy sync` every few weeks, not on every flake update, to limit how often new
@@ -65,6 +68,8 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
 - `nvim/` → `~/.config/nvim`
 - `zed/` → `~/.config/zed`
 - `tuios/` → `~/.config/tuios` (dev hosts)
+- `claude/settings.dev.json` → `~/.claude/settings.json`, `codex/hooks.dev.json` →
+  `~/.codex/hooks.json` (dev hosts; tools that install hooks write through into the repo)
 - `skills/` → `~/.claude/skills`, `~/.agents/skills`
 - `agents/global.md` → `~/.claude/CLAUDE.md`, `~/.codex/AGENTS.md`, `~/.agents/AGENTS.md`
 
@@ -84,6 +89,22 @@ Cloudflare's skills are linked from the `cloudflare-skills` input on dev hosts (
 Cloudflare MCP is per project: each Cloudflare project's `.mcp.json` and `.codex/config.toml`
 define a `cloudflare` server at `https://mcp.cloudflare.com/mcp` that sends `CLOUDFLARE_MCP_TOKEN`
 as a bearer token, and the directory tree's `.envrc` sets that to the owning account's API token.
+
+## Rex
+
+Dev hosts run Rex's server as the systemd user service `rex`, from the `rex` flake input. It also
+joins the tailnet through Rex's built-in Tailscale as `rex-<hostname>` (no tailscaled in the VM),
+so Rex for iOS reaches it at `https://rex-<hostname>.<tailnet>.ts.net`. The node is tagged
+`tag:rex`, which the tailnet policy (`~/machines/homelab/tailscale`) lets only `one@chronon.com`
+and `silklag@passkey` reach on tcp:443 and never lets initiate connections; Rex admits any caller
+the policy allows.
+
+- A rebuild keeps the old server running, so sessions survive; an upgrade takes effect on
+  `systemctl --user restart rex`. Claude panes resume after a restart; Codex panes come back as
+  shells.
+- `skills/rex/SKILL.md` is a stub owned by `rex skill setup`, which also writes its hooks into
+  `claude/settings.dev.json` and `codex/hooks.dev.json`. Don't edit the stub by hand; re-run setup
+  and review the diff.
 
 ## Orb shims (macOS)
 
