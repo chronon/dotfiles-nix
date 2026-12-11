@@ -43,6 +43,12 @@
     };
   };
 
+  home.sessionVariables.REX_AUTOSTART = "0";
+  systemd.user.services.rex.Service.ExecStartPre =
+    "-${pkgs.coreutils}/bin/env REX_AUTOSTART=0 ${config.services.rex.package}/bin/rex server stop";
+
+  services.home-manager.autoExpire.enable = true;
+
   programs.direnv = {
     enable = true;
     silent = true;

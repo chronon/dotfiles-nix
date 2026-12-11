@@ -10,6 +10,7 @@ Manager across macOS and Linux hosts.
 home-manager switch --flake .#$USER@$(hostname -s)  # apply without secret injection
 nix flake update                                    # update all inputs, then run ./build.sh
 sudo nixos-rebuild switch --flake .#kaxair          # apply kaxair's NixOS system config
+dvsys                                               # from the Mac: apply dev-nix's system config
 ```
 
 ## Secrets
@@ -40,12 +41,28 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
     break evaluation.
   - keyd maps Cmd+C/V to Ctrl+Insert/Shift+Insert, not Ctrl+C/V, so terminals and Neovim keep
     Ctrl+C and Ctrl+V.
+- `nixos/dev/` — dev-nix's NixOS system config, exposed as `nixosConfigurations.dev-nix`. dev-nix is
+  an OrbStack machine created with `--isolated --isolate-network` and the same `/mnt/mac/...` mounts
+  as dev-main; tmpfiles rules replace `dev-init.sh`'s `~/dotfiles` and `/etc/codex` links.
+  Home-manager stays standalone (`./build.sh` inside the VM). `chronon` has no sudo: `dvsys` on the
+  Mac builds the system as `chronon` and activates it as root through `orb -u root`. It uses the
+  default `git+file` flake ref; a `path:` ref would copy `secrets/` into the world-readable store.
+  - `orbstack.nix` is OrbStack's generated `/etc/nixos/orbstack.nix`, vendored verbatim. After
+    OrbStack updates, diff it against `orb -m dev-nix cat /etc/nixos/orbstack.nix`.
+  - OrbStack maps the Mac user to uid 501, which NixOS only allows for `isSystemUser`.
+  - debugfs is denied in OrbStack machines, so `sys-kernel-debug.mount` is suppressed; otherwise
+    `switch-to-configuration` exits 4.
+  - nix-ld runs prebuilt binaries (workerd, uv's Python, Playwright's Chromium). When one fails with
+    `cannot open shared object file`, add the library to its list.
+  - `--isolate-network` doesn't block other OrbStack machines
+    ([orbstack#2831](https://github.com/orbstack/orbstack/issues/2831)).
 - `home-manager/modules/`
   - `base.nix` — imported by every host
   - `workstation.nix` — GUI extras layered on `base` (kanzi, kaxair)
   - `dev.nix` — headless extras layered on `base` (gcc, rootless Docker host, agent harnesses,
-    agent skills via `skills.nix`, Rex server). fish is the login shell, set by `dev-init.sh`
-    rather than a `.bashrc` handoff, because Rex resumes programs through the passwd shell.
+    agent skills via `skills.nix`, Rex server). fish is the login shell, set by `dev-init.sh` or
+    dev-nix's system config rather than a `.bashrc` handoff, because Rex resumes programs through
+    the passwd shell.
   - `macos.nix` — kanzi only: 1Password agent socket, Homebrew paths, Sublime Merge, orb shims,
     OrbStack's ssh config (Rex for Mac reaches dev-main's server at `ssh://dev-main@orb`), and a
     `rex` wrapper for the CLI bundled with Rex for Mac, which only Rex's own terminals put on `PATH`
@@ -55,7 +72,7 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
     plugin code reaches the Mac.
   - one module per tool (fish, git, neovim, …)
 - `scripts/bootstrap.sh` — enable Nix flakes, prepare `secrets/`
-- `scripts/dev-init.sh` — bootstrap a fresh Linux dev host end to end. Makes `~/dotfiles` a
+- `scripts/dev-init.sh` — bootstrap a fresh Debian dev host (dev-main) end to end. Makes `~/dotfiles` a
   symlink to the Mac checkout at `/mnt/mac/Users/$USER/dotfiles` when present, so the VM builds from
   and links into the Mac's working tree (no network or credentials, so it works with a private
   repo); else clones from GitHub. Override with `MAC_DOTFILES`. Installs
@@ -101,6 +118,9 @@ the policy allows.
 - A rebuild keeps the old server running, so sessions survive; an upgrade takes effect on
   `systemctl --user restart rex`. Claude panes resume after a restart; Codex panes come back as
   shells.
+- `dev.nix` sets `REX_AUTOSTART=0`, and the unit runs `rex server stop` before starting. Otherwise
+  Rex for Mac, reconnecting while the VM boots, autostarts its own server without Tailscale, and
+  the unit fails on the taken socket until that server is stopped.
 - `skills/rex/SKILL.md` is a stub owned by `rex skill setup`, which also writes its hooks into
   `claude/settings.dev.json` and `codex/hooks.dev.json`. Don't edit the stub by hand; re-run setup
   and review the diff.
