@@ -55,6 +55,7 @@
   systemd.suppressedSystemUnits = [ "sys-kernel-debug.mount" ];
 
   systemd.tmpfiles.rules = [
+    "L+ /bin/bash - - - - ${pkgs.bashInteractive}/bin/bash"
     "L /home/chronon/dotfiles - - - - /mnt/mac/Users/chronon/dotfiles"
     "d /etc/codex 0755 root root -"
     "L+ /etc/codex/config.toml - - - - /home/chronon/dotfiles/codex/config.dev.toml"

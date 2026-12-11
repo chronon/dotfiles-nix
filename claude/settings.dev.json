@@ -10,6 +10,7 @@
   "permissions": {
     "defaultMode": "bypassPermissions"
   },
+  "tui": "default",
   "hooks": {
     "SessionStart": [
       {
