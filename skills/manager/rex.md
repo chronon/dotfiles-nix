@@ -6,9 +6,10 @@ The Rex commands for each step of the manager skill. For anything not covered he
 Your workers open as panes in your own tab: you keep the left side, and the workers stack in one
 column on the right, kept at equal heights (see "Rebalance the stack"). Where the manager skill says a worker's tab, read its
 pane, and tell the user the pane's label. Workers live in your session, so leave out `-s`; Rex
-uses the session that holds `$REX_BLOCK`, which your background commands inherit. Always pass
-`-b` with the worker's full block ID, and keep it from the moment the worker starts: labels can
-repeat.
+uses the session that holds `$REX_BLOCK`, which your background commands inherit. The exception
+is a worker the user asks to run in a session of its own (see "Worker in its own session").
+Always pass `-b` with the worker's full block ID, and keep it from the moment the worker starts:
+labels can repeat.
 
 Rex has no per-pane permissions, so any worker could drive Rex. The first prompt (see "Prompt and
 wait") tells it not to.
@@ -45,14 +46,17 @@ Read `.block_ids[0]`. Start workers one at a time, and wait until each one is re
 ```bash
 w=<block-id>
 for _ in $(seq 60); do
-  st=$(rex block call -b "$w" program_status | jq -r '[.records[] | select(has("id") | not)][0].state // empty')
+  out=$(rex block call -b "$w" program_status) || { st=lookup_failed; break; }
+  st=$(jq -r '[.records[] | select(has("id") | not)][0].state // empty' <<<"$out")
   [[ $st = idle || $st = blocked ]] && break; sleep 1
 done
 echo "${st:-none}"
 ```
 
-`idle` means it is ready. Anything else means it stopped on a prompt of its own, such as folder
-trust, or never started: capture the pane (see "Read a worker"), tell the user, and stop there.
+`idle` means it is ready. `lookup_failed` means Rex could not find the block; retrying will not
+help, so check the block ID and, for a worker in another session, that you passed its `-s`.
+Anything else means it stopped on a prompt of its own, such as folder trust, or never started:
+capture the pane (see "Read a worker"), tell the user, and stop there.
 
 ## Prompt and wait
 
@@ -171,6 +175,20 @@ It creates the worker's branch, so skip "Choose the branch". For `<base>`, run `
 the base the project's instructions name, or else the remote's default branch. Start the worker
 there as for a provided checkout, and tell the user the worktree's path. Never remove a worktree;
 that is the user's call.
+
+## Worker in its own session
+
+Only when the user asks for one, start the worker in a new session instead of splitting your tab:
+
+```bash
+rex session new <label> -c <dir> --window "<short task>" --json -- direnv exec "$(realpath <dir>)" <agent>
+```
+
+Read `.session_id` and `.initial_windows[0].block_ids[0]`. Rex looks up `-b` only in your own
+session, so pass `-s <session-id>` next to `-b` in every command on this worker: the readiness
+loop, `root()` in "Prompt and wait", `send`, `send-key`, `capture` and `block close`. It is not in
+your stack, so skip rebalancing. The session is the user's: leave it open when the work is done,
+and tell them its label.
 
 ## Close a worker
 
