@@ -24,6 +24,7 @@ in
     stateVersion = "23.11";
     file.".hushlogin".text = "";
     packages = with pkgs; [
+      cf
       curl
       gnused
       go-task

@@ -13,6 +13,7 @@ let
 
   cloudflareSkills = [
     "agents-sdk"
+    "cf-cli"
     "cloudflare"
     "cloudflare-email-service"
     "durable-objects"
