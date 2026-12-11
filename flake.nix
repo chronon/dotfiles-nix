@@ -32,6 +32,7 @@
         kanzi = "aarch64-darwin";
         kaxair = "x86_64-linux";
         dev-main = "aarch64-linux";
+        dev-nix = "aarch64-linux";
       };
 
       mkHomeConfiguration =
@@ -68,6 +69,13 @@
 
       nixosConfigurations.kaxair = nixpkgs.lib.nixosSystem {
         modules = [ ./nixos/kaxair/configuration.nix ];
+      };
+
+      nixosConfigurations.dev-nix = nixpkgs.lib.nixosSystem {
+        modules = [
+          ./nixos/dev
+          { networking.hostName = "dev-nix"; }
+        ];
       };
     };
 }

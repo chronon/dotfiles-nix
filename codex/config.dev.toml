@@ -8,6 +8,8 @@ model_reasoning_effort = "xhigh"
 PATH = """
 /home/chronon/.nix-profile/bin:\
 /home/chronon/.local/bin:\
+/run/wrappers/bin:\
+/run/current-system/sw/bin:\
 /usr/local/bin:\
 /nix/var/nix/profiles/default/bin:\
 /usr/bin:\

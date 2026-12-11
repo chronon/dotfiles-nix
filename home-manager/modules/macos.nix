@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  dotfiles,
   ...
 }:
 
@@ -102,6 +103,22 @@ in
         set -l vmdir (__orb_dir); or return 1
         __orb_run $vmdir docker compose down $argv; or return 1
         __orb_run $vmdir docker compose -f ../../utility/compose.yml down
+      '';
+
+      dvsys.body = ''
+        set -l m dev-nix
+        set -l lines (orb -m $m nix --extra-experimental-features 'nix-command flakes' \
+            build --no-link --print-out-paths "/mnt/mac${dotfiles}#nixosConfigurations.$m.config.system.build.toplevel")
+        or begin
+            printf '%s\n' $lines >&2
+            return 1
+        end
+        set -l out (string match -rg '(/nix/store/[0-9a-z]{32}-[A-Za-z0-9+._?=-]+)' -- $lines)[-1]
+        test -n "$out"; or begin
+            printf '%s\n' $lines >&2
+            return 1
+        end
+        orb -m $m -u root sh -c 'nix-env -p /nix/var/nix/profiles/system --set "$0" && exec "$0/bin/switch-to-configuration" switch' $out
       '';
 
       hcloud.body = ''
