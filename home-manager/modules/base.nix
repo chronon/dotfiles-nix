@@ -12,6 +12,7 @@ in
 {
 
   imports = [
+    ./coolify.nix
     ./fish.nix
     ./gh.nix
     ./git.nix
