@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  username,
   ...
 }:
 
@@ -93,9 +94,9 @@
     pulse.enable = true;
   };
 
-  users.users.chronon = {
+  users.users.${username} = {
     isNormalUser = true;
-    description = "chronon";
+    description = username;
     extraGroups = [
       "networkmanager"
       "wheel"
@@ -119,7 +120,7 @@
   programs._1password.enable = true;
   programs._1password-gui = {
     enable = true;
-    polkitPolicyOwners = [ "chronon" ];
+    polkitPolicyOwners = [ username ];
   };
 
   nixpkgs.config.allowUnfree = true;

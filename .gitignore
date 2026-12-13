@@ -5,3 +5,5 @@ zed/prompts
 zed/settings_backup.json
 .claude
 tmp
+result
+result-*

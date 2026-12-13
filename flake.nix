@@ -68,10 +68,12 @@
       ) hosts;
 
       nixosConfigurations.kaxair = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit username; };
         modules = [ ./nixos/kaxair/configuration.nix ];
       };
 
       nixosConfigurations.dev-nix = nixpkgs.lib.nixosSystem {
+        specialArgs = { inherit username; };
         modules = [
           ./nixos/dev
           { networking.hostName = "dev-nix"; }

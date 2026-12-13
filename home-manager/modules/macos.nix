@@ -15,6 +15,8 @@ let
 in
 {
 
+  imports = [ ./dv.nix ];
+
   home = {
     packages = with pkgs; [
       _1password-cli
@@ -60,7 +62,13 @@ in
       codex.body = "__orb_tool codex --no-daemon $argv";
 
       __orb_dir.body = ''
-        set -l vmdir "/mnt/mac"(pwd -P)
+        set -l p (pwd -P)
+        set -l d (path resolve ${dotfiles})
+        if test "$p" = "$d"; or string match -q -- "$d/*" "$p"
+            echo /home/${config.home.username}/dotfiles(string sub -s (math (string length -- $d) + 1) -- $p)
+            return
+        end
+        set -l vmdir "/mnt/mac"$p
         set -l fstype (orb findmnt -no FSTYPE -T $vmdir 2>/dev/null)
         if test "$fstype" = virtiofs
             echo $vmdir
@@ -103,22 +111,6 @@ in
         set -l vmdir (__orb_dir); or return 1
         __orb_run $vmdir docker compose down $argv; or return 1
         __orb_run $vmdir docker compose -f ../../utility/compose.yml down
-      '';
-
-      dvsys.body = ''
-        set -l m dev-nix
-        set -l lines (orb -m $m nix --extra-experimental-features 'nix-command flakes' \
-            build --no-link --print-out-paths "/mnt/mac${dotfiles}#nixosConfigurations.$m.config.system.build.toplevel")
-        or begin
-            printf '%s\n' $lines >&2
-            return 1
-        end
-        set -l out (string match -rg '(/nix/store/[0-9a-z]{32}-[A-Za-z0-9+._?=-]+)' -- $lines)[-1]
-        test -n "$out"; or begin
-            printf '%s\n' $lines >&2
-            return 1
-        end
-        orb -m $m -u root sh -c 'nix-env -p /nix/var/nix/profiles/system --set "$0" && exec "$0/bin/switch-to-configuration" switch' $out
       '';
 
       hcloud.body = ''

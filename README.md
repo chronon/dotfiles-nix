@@ -51,6 +51,19 @@ set -Ux GH_TOKEN github_pat_xxxxx
 `GH_TOKEN` is stored cleartext in `~/.config/fish/fish_variables` — fine for a throwaway VM. For a
 per-session token that isn't persisted, use `export GH_TOKEN=...`.
 
+### dev-nix
+
+dev-nix's system config is `nixos/dev/`, applied from the Mac with `dvsys`. It doesn't mount this
+repo; `~/dotfiles` there is a clone that agents edit, and you bring their edits over on the Mac:
+
+```fish
+dvsync --init   # once: seed the clone from the Mac checkout and copy the git identity
+dvpull          # review the clone's edits and apply them here, uncommitted; then ./build.sh
+dvsync --force  # throw away edits in the clone that you haven't pulled
+```
+
+`dvpull` also resets the clone to the Mac's state, including your commits.
+
 ## Hosts
 
 - **kanzi** — ARM64 macOS
