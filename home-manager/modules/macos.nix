@@ -79,7 +79,7 @@ in
       '';
 
       __orb_run.body = ''
-        orb bash -c 'export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:/nix/var/nix/profiles/default/bin:$PATH" DIRENV_LOG_FORMAT=; cd "$0" || exit 1; if command -v direnv >/dev/null; then exec direnv exec . "$@"; else exec "$@"; fi' $argv
+        orb bash -c 'export PATH="$HOME/.local/bin:$HOME/.nix-profile/bin:$PATH" DIRENV_LOG_FORMAT=; cd "$0" || exit 1; if command -v direnv >/dev/null; then exec direnv exec . "$@"; else exec "$@"; fi' $argv
       '';
 
       __orb_tool.body = ''

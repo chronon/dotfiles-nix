@@ -11,8 +11,6 @@
     ./orbstack.nix
   ];
 
-  nixpkgs.hostPlatform = "aarch64-linux";
-
   users.mutableUsers = false;
   users.users.${username} = {
     uid = 501;

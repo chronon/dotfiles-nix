@@ -154,7 +154,7 @@ in
           tar -x --no-same-owner -C "$d/src.new"
           rm -rf "$d/src"
           mv "$d/src.new" "$d/src"
-          nix build --out-link "$d/result" "path:$d/src#nixosConfigurations.${machine}.config.system.build.toplevel"
+          nix build --extra-experimental-features "nix-command flakes" --out-link "$d/result" "path:$d/src#nixosConfigurations.${machine}.config.system.build.toplevel"
           out=$(readlink -f "$d/result")
           nix-env -p /nix/var/nix/profiles/system --set "$out"
           exec "$out/bin/switch-to-configuration" switch'

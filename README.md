@@ -13,31 +13,45 @@ cd ~/dotfiles
 
 To apply without secret injection: `home-manager switch --flake .#$USER@$(hostname -s)`
 
-## Fresh dev host (Linux)
+## Dev VM (dev-nix)
 
-Bootstraps Nix, this repo, rootless Docker, and the home-manager config in one command. Run it as
-your normal (non-root) user from a real login shell; it's safe to re-run.
+dev-nix is an isolated OrbStack NixOS machine for agent work. Its system config is `nixos/dev/`,
+applied from the Mac with `dvsys`; home-manager runs inside it. It doesn't mount this repo:
+`~/dotfiles` there is a clone that agents edit.
 
-```bash
-curl -fsSL https://raw.githubusercontent.com/chronon/dotfiles-nix/main/scripts/dev-init.sh | bash
+### Create it
+
+On the Mac, from `~/dotfiles`:
+
+```fish
+orb create --isolated --isolate-network \
+  --mount /Volumes/dev/machines:/mnt/mac/Volumes/dev/machines \
+  --mount /Volumes/dev/loadsys:/mnt/mac/Volumes/dev/loadsys \
+  --mount /Volumes/dev/true:/mnt/mac/Volumes/dev/true \
+  nixos:unstable dev-nix
+orb default dev-nix
+dvsys                 # build and activate the system as root; the VM has no sudo afterwards
+dvsync --init         # seed ~/dotfiles in the VM and copy the git identity
+dvs ./build.sh        # first home-manager build, inside the VM
+orb restart dev-nix   # restart user services (Rex, rootless Docker) under the new config
 ```
 
-Set `DOTFILES_REF=my-branch` to clone a branch instead of `main`.
+Create it isolated from the start: turning isolation on later reportedly leaves `/mnt/mac`
+traversable. Before `dvsys`, check that `orb -m dev-nix cat /etc/nixos/orbstack.nix` matches
+`nixos/dev/orbstack.nix` and that `stateVersion` in `/etc/nixos/configuration.nix` matches
+`nixos/dev/default.nix`. After the restart, `rex server status` in the VM should show Tailscale
+running with `tag:rex`. Log in to Claude Code and Codex in the VM.
 
-### Using the Mac checkout
+### Edit loop
 
-On an OrbStack guest the Mac checkout is visible over virtiofs, so `dev-init.sh` makes `~/dotfiles`
-a symlink to `/mnt/mac/Users/$USER/dotfiles` instead of cloning. The VM builds from and links into
-the Mac's working tree, so edits there reach the VM without a commit or pull. That needs no
-credentials and no network, so the whole bootstrap works with a private repo — run the script from
-the mount rather than piping it from `raw.githubusercontent`:
-
-```bash
-/mnt/mac/Users/$USER/dotfiles/scripts/dev-init.sh
+```fish
+dvpull          # review the clone's edits and apply them here, uncommitted; then ./build.sh
+dvsync          # after committing here: reset the clone to this checkout
+dvsync --force  # throw away edits in the clone that you haven't pulled
 ```
 
-GitHub is used when the mount isn't there; `MAC_DOTFILES=` skips the mount entirely, which is also
-how to use `DOTFILES_REF` on a VM that has the mount.
+`dvpull` runs `dvsync` itself. Run `dvsys` when `nixos/dev/` changes, and `dvs ./build.sh` when
+the VM's home config changes.
 
 ### GitHub auth (dev VMs)
 
@@ -51,24 +65,11 @@ set -Ux GH_TOKEN github_pat_xxxxx
 `GH_TOKEN` is stored cleartext in `~/.config/fish/fish_variables` — fine for a throwaway VM. For a
 per-session token that isn't persisted, use `export GH_TOKEN=...`.
 
-### dev-nix
-
-dev-nix's system config is `nixos/dev/`, applied from the Mac with `dvsys`. It doesn't mount this
-repo; `~/dotfiles` there is a clone that agents edit, and you bring their edits over on the Mac:
-
-```fish
-dvsync --init   # once: seed the clone from the Mac checkout and copy the git identity
-dvpull          # review the clone's edits and apply them here, uncommitted; then ./build.sh
-dvsync --force  # throw away edits in the clone that you haven't pulled
-```
-
-`dvpull` also resets the clone to the Mac's state, including your commits.
-
 ## Hosts
 
 - **kanzi** — ARM64 macOS
 - **kaxair** — x86_64 NixOS (MacBook Air); system config in `nixos/kaxair/`
-- **dev-\*** — headless aarch64-linux dev VMs (shared config)
+- **dev-\*** — headless aarch64-linux NixOS VMs on OrbStack (shared config)
 
 ## Reference
 

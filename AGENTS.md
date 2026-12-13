@@ -26,8 +26,8 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
   `home.username`, names each config `username@hostname`, and reaches the NixOS configs as the
   `username` module argument. `home.homeDirectory` and the `dotfiles`
   module argument (the repo checkout, `~/dotfiles`) are derived from it and the system. Hostnames
-  matching `dev-*` route to the shared `hosts/dev` module, so a new dev box needs only that one
-  line. Named hosts use their own `home-manager/hosts/<name>/` directory. The non-flake
+  matching `dev-*` route to the shared `hosts/dev` module and `nixos/dev` system config, so a new
+  dev box needs only that one line. Named hosts use their own `home-manager/hosts/<name>/` directory. The non-flake
   `cloudflare-skills` input pins `cloudflare/skills` for `skills.nix`.
 - `nixos/kaxair/` — kaxair's NixOS system config, exposed as `nixosConfigurations.kaxair` on the
   same nixpkgs pin as home-manager. Home-manager stays standalone there (applied by `build.sh`, not
@@ -43,7 +43,7 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
     break evaluation.
   - keyd maps Cmd+C/V to Ctrl+Insert/Shift+Insert, not Ctrl+C/V, so terminals and Neovim keep
     Ctrl+C and Ctrl+V.
-- `nixos/dev/` — dev-nix's NixOS system config, exposed as `nixosConfigurations.dev-nix`. dev-nix is
+- `nixos/dev/` — the dev hosts' NixOS system config, generated for each `dev-*` host. dev-nix is
   an OrbStack machine created with `--isolated --isolate-network` and the `/Volumes/dev` mounts at
   `/mnt/mac/...`, but not this repo (see "dev-nix dotfiles clone"). Home-manager stays standalone
   (`./build.sh` inside the VM). `chronon` has no sudo, and root's password is locked; the LXC module
@@ -64,11 +64,10 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
   - `base.nix` — imported by every host
   - `workstation.nix` — GUI extras layered on `base` (kanzi, kaxair)
   - `dev.nix` — headless extras layered on `base` (gcc, rootless Docker host, agent harnesses,
-    agent skills via `skills.nix`, Rex server). fish is the login shell, set by `dev-init.sh` or
-    dev-nix's system config rather than a `.bashrc` handoff, because Rex resumes programs through
-    the passwd shell.
+    agent skills via `skills.nix`, Rex server). fish is the login shell, set by the system
+    config rather than a `.bashrc` handoff, because Rex resumes programs through the passwd shell.
   - `macos.nix` — kanzi only: 1Password agent socket, Homebrew paths, Sublime Merge, orb shims,
-    OrbStack's ssh config (Rex for Mac reaches dev-main's server at `ssh://dev-main@orb`), and a
+    OrbStack's ssh config (Rex for Mac reaches dev-nix's server at `ssh://dev-nix@orb`), and a
     `rex` wrapper for the CLI bundled with Rex for Mac, which only Rex's own terminals put on `PATH`
   - `neovim.nix` — installs Neovim's language servers, formatters, linters and tree-sitter CLI from
     nixpkgs. Mason is disabled, so a new server or tool goes in this list. Plugins are synced by
@@ -76,13 +75,6 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
     plugin code reaches the Mac.
   - one module per tool (fish, git, neovim, …)
 - `scripts/bootstrap.sh` — enable Nix flakes, prepare `secrets/`
-- `scripts/dev-init.sh` — bootstrap a fresh Debian dev host (dev-main) end to end. Makes `~/dotfiles` a
-  symlink to the Mac checkout at `/mnt/mac/Users/$USER/dotfiles` when present, so the VM builds from
-  and links into the Mac's working tree (no network or credentials, so it works with a private
-  repo); else clones from GitHub. Override with `MAC_DOTFILES`. Installs
-  `codex/config.dev.toml` as the system defaults at `/etc/codex/config.toml`; user and project state
-  remain in the untracked `~/.codex/config.toml`.
-- `scripts/rootless-docker.sh` — rootless Docker on a Debian/apt host
 
 ## Symlinks
 

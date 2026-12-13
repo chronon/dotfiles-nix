@@ -31,7 +31,6 @@
       hosts = {
         kanzi = "aarch64-darwin";
         kaxair = "x86_64-linux";
-        dev-main = "aarch64-linux";
         dev-nix = "aarch64-linux";
       };
 
@@ -67,17 +66,24 @@
         nixpkgs.lib.nameValuePair "${username}@${hostname}" (mkHomeConfiguration hostname system)
       ) hosts;
 
-      nixosConfigurations.kaxair = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit username; };
-        modules = [ ./nixos/kaxair/configuration.nix ];
-      };
-
-      nixosConfigurations.dev-nix = nixpkgs.lib.nixosSystem {
-        specialArgs = { inherit username; };
-        modules = [
-          ./nixos/dev
-          { networking.hostName = "dev-nix"; }
-        ];
-      };
+      nixosConfigurations = {
+        kaxair = nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit username; };
+          modules = [ ./nixos/kaxair/configuration.nix ];
+        };
+      }
+      // nixpkgs.lib.mapAttrs (
+        hostname: system:
+        nixpkgs.lib.nixosSystem {
+          specialArgs = { inherit username; };
+          modules = [
+            ./nixos/dev
+            {
+              networking.hostName = hostname;
+              nixpkgs.hostPlatform = system;
+            }
+          ];
+        }
+      ) (nixpkgs.lib.filterAttrs (hostname: _: nixpkgs.lib.hasPrefix "dev-" hostname) hosts);
     };
 }
