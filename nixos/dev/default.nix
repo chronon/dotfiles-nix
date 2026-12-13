@@ -32,6 +32,8 @@
       }
     ];
   };
+  users.users.root.hashedPassword = "!";
+  users.allowNoPasswordLogin = true;
   security.sudo.enable = false;
   programs.fish.enable = true;
 

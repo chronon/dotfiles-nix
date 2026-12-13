@@ -44,8 +44,10 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
 - `nixos/dev/` — dev-nix's NixOS system config, exposed as `nixosConfigurations.dev-nix`. dev-nix is
   an OrbStack machine created with `--isolated --isolate-network` and the same `/mnt/mac/...` mounts
   as dev-main; tmpfiles rules replace `dev-init.sh`'s `~/dotfiles` and `/etc/codex` links.
-  Home-manager stays standalone (`./build.sh` inside the VM). `chronon` has no sudo: `dvsys` on the
-  Mac builds the system as `chronon` and activates it as root through `orb -u root`. It uses the
+  Home-manager stays standalone (`./build.sh` inside the VM). `chronon` has no sudo, and root's
+  password is locked; the LXC module would leave it empty, and `allowNoPasswordLogin` accepts that
+  nobody can log in with a password. `dvsys` on the Mac builds the system as `chronon` and
+  activates it as root through `orb -u root`. It uses the
   default `git+file` flake ref; a `path:` ref would copy `secrets/` into the world-readable store.
   - `orbstack.nix` is OrbStack's generated `/etc/nixos/orbstack.nix`, vendored verbatim. After
     OrbStack updates, diff it against `orb -m dev-nix cat /etc/nixos/orbstack.nix`.
