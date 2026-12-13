@@ -1,4 +1,9 @@
-{ pkgs, modulesPath, ... }:
+{
+  pkgs,
+  modulesPath,
+  username,
+  ...
+}:
 
 {
   imports = [
@@ -9,13 +14,13 @@
   nixpkgs.hostPlatform = "aarch64-linux";
 
   users.mutableUsers = false;
-  users.users.chronon = {
+  users.users.${username} = {
     uid = 501;
     isSystemUser = true;
     group = "users";
     extraGroups = [ "orbstack" ];
     createHome = true;
-    home = "/home/chronon";
+    home = "/home/${username}";
     homeMode = "700";
     shell = pkgs.fish;
     linger = true;
@@ -58,9 +63,9 @@
 
   systemd.tmpfiles.rules = [
     "L+ /bin/bash - - - - ${pkgs.bashInteractive}/bin/bash"
-    "L /home/chronon/dotfiles - - - - /mnt/mac/Users/chronon/dotfiles"
+    "d /var/lib/dvsys 0700 root root -"
     "d /etc/codex 0755 root root -"
-    "L+ /etc/codex/config.toml - - - - /home/chronon/dotfiles/codex/config.dev.toml"
+    "L+ /etc/codex/config.toml - - - - /home/${username}/dotfiles/codex/config.dev.toml"
   ];
 
   time.timeZone = "America/New_York";

@@ -11,6 +11,7 @@ home-manager switch --flake .#$USER@$(hostname -s)  # apply without secret injec
 nix flake update                                    # update all inputs, then run ./build.sh
 sudo nixos-rebuild switch --flake .#kaxair          # apply kaxair's NixOS system config
 dvsys                                               # from the Mac: apply dev-nix's system config
+dvpull                                              # from the Mac: review and apply dev-nix's edits
 ```
 
 ## Secrets
@@ -22,7 +23,8 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
 ## Layout
 
 - `flake.nix` — one `hosts` entry per machine (hostname → system); a single `username` binding sets
-  `home.username` and names each config `username@hostname`. `home.homeDirectory` and the `dotfiles`
+  `home.username`, names each config `username@hostname`, and reaches the NixOS configs as the
+  `username` module argument. `home.homeDirectory` and the `dotfiles`
   module argument (the repo checkout, `~/dotfiles`) are derived from it and the system. Hostnames
   matching `dev-*` route to the shared `hosts/dev` module, so a new dev box needs only that one
   line. Named hosts use their own `home-manager/hosts/<name>/` directory. The non-flake
@@ -42,13 +44,13 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
   - keyd maps Cmd+C/V to Ctrl+Insert/Shift+Insert, not Ctrl+C/V, so terminals and Neovim keep
     Ctrl+C and Ctrl+V.
 - `nixos/dev/` — dev-nix's NixOS system config, exposed as `nixosConfigurations.dev-nix`. dev-nix is
-  an OrbStack machine created with `--isolated --isolate-network` and the same `/mnt/mac/...` mounts
-  as dev-main; tmpfiles rules replace `dev-init.sh`'s `~/dotfiles` and `/etc/codex` links.
-  Home-manager stays standalone (`./build.sh` inside the VM). `chronon` has no sudo, and root's
-  password is locked; the LXC module would leave it empty, and `allowNoPasswordLogin` accepts that
-  nobody can log in with a password. `dvsys` on the Mac builds the system as `chronon` and
-  activates it as root through `orb -u root`. It uses the
-  default `git+file` flake ref; a `path:` ref would copy `secrets/` into the world-readable store.
+  an OrbStack machine created with `--isolated --isolate-network` and the `/Volumes/dev` mounts at
+  `/mnt/mac/...`, but not this repo (see "dev-nix dotfiles clone"). Home-manager stays standalone
+  (`./build.sh` inside the VM). `chronon` has no sudo, and root's password is locked; the LXC module
+  would leave it empty, and `allowNoPasswordLogin` accepts that nobody can log in with a password.
+  `dvsys` on the Mac pipes its tracked tree (`git archive`) to root through `orb -u root`, which
+  builds it as a `path:` flake in `/var/lib/dvsys` and activates it. Building as `chronon` would
+  let an agent pick the system root activates.
   - `orbstack.nix` is OrbStack's generated `/etc/nixos/orbstack.nix`, vendored verbatim. After
     OrbStack updates, diff it against `orb -m dev-nix cat /etc/nixos/orbstack.nix`.
   - OrbStack maps the Mac user to uid 501, which NixOS only allows for `isSystemUser`.
@@ -127,11 +129,21 @@ the policy allows.
   `claude/settings.dev.json` and `codex/hooks.dev.json`. Don't edit the stub by hand; re-run setup
   and review the diff.
 
+## dev-nix dotfiles clone
+
+dev-nix doesn't mount this repo, so nothing an agent writes there reaches the Mac unreviewed.
+`~/dotfiles` in the VM is a clone that `dv.nix`'s Mac functions keep in sync. Agents edit it and
+leave changes uncommitted; don't commit, stash, reset or check out there. The owner runs `dvpull`,
+which shows the diff, refuses changes to `secrets/`, `.claude/`, ignored paths and nested repos,
+applies the rest to the Mac checkout uncommitted, and resets the clone to the Mac's state. The
+clone's `secrets/` holds only `git_identity.conf`.
+
 ## Orb shims (macOS)
 
 Agent harnesses are **not installed on macOS**. `orbTools` in `macos.nix` generates a fish function
 per tool that runs it inside an OrbStack dev VM against the same working tree: `__orb_dir` maps
-`$PWD` to its `/mnt/mac/...` path and checks the mount is virtiofs, `__orb_run` execs through
+`$PWD` to its `/mnt/mac/...` path and checks the mount is virtiofs (`~/dotfiles` maps to the VM's
+clone instead), `__orb_run` execs through
 `orb bash -c` with the Nix profile on `PATH` and `direnv exec` when available, and `__orb_tool`
 combines the two, falling back to the VM home with a warning when `$PWD` isn't mounted. `dvs` opens
 a VM shell, or runs a single command, in the mapped directory. `dvup` brings up the shared
