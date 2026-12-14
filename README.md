@@ -26,8 +26,7 @@ On the Mac, from `~/dotfiles`:
 ```fish
 orb create --isolated --isolate-network \
   --mount /Volumes/dev/machines:/mnt/mac/Volumes/dev/machines \
-  --mount /Volumes/dev/loadsys:/mnt/mac/Volumes/dev/loadsys \
-  --mount /Volumes/dev/true:/mnt/mac/Volumes/dev/true \
+  --mount /Volumes/dev/<project>:/mnt/mac/Volumes/dev/<project> \
   nixos:unstable dev-nix
 orb default dev-nix
 dvsys                 # build and activate the system as root; the VM has no sudo afterwards
@@ -36,7 +35,8 @@ dvs ./build.sh        # first home-manager build, inside the VM
 orb restart dev-nix   # restart user services (Rex, rootless Docker) under the new config
 ```
 
-Create it isolated from the start: turning isolation on later reportedly leaves `/mnt/mac`
+Add a `--mount` for each project tree agents work in, at the Mac path under `/mnt/mac`, which the
+orb shims rely on. Create it isolated from the start: turning isolation on later reportedly leaves `/mnt/mac`
 traversable. Before `dvsys`, check that `orb -m dev-nix cat /etc/nixos/orbstack.nix` matches
 `nixos/dev/orbstack.nix` and that `stateVersion` in `/etc/nixos/configuration.nix` matches
 `nixos/dev/default.nix`. After the restart, `rex server status` in the VM should show Tailscale
