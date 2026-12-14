@@ -68,7 +68,9 @@ template → output mapping lives in that script). Templates: `git/allowed_signe
     config rather than a `.bashrc` handoff, because Rex resumes programs through the passwd shell.
   - `macos.nix` — kanzi only: 1Password agent socket, Homebrew paths, Sublime Merge, orb shims,
     OrbStack's ssh config (Rex for Mac reaches dev-nix's server at `ssh://dev-nix@orb`), and a
-    `rex` wrapper for the CLI bundled with Rex for Mac, which only Rex's own terminals put on `PATH`
+    `rex` wrapper for the CLI bundled with Rex for Mac, which only Rex's own terminals put on `PATH`.
+    Terminfo and the ssh guard come from running `rex terminfo setup` once; it can't edit the
+    home-manager-owned `~/.ssh/config`, so `macos.nix` includes the guard it writes
   - `neovim.nix` — installs Neovim's language servers, formatters, linters and tree-sitter CLI from
     nixpkgs. Mason is disabled, so a new server or tool goes in this list. Plugins are synced by
     hand with `:Lazy sync` every few weeks, not on every flake update, to limit how often new

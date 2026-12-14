@@ -41,7 +41,10 @@ in
     };
   };
 
-  programs.ssh.includes = [ "~/.orbstack/ssh/config" ];
+  programs.ssh.includes = lib.mkMerge [
+    (lib.mkBefore [ "${config.home.homeDirectory}/.config/rex/ssh_config" ])
+    [ "~/.orbstack/ssh/config" ]
+  ];
 
   programs.zsh = {
     enable = true;
