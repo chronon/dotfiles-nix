@@ -1,15 +1,15 @@
 sandbox_mode = "danger-full-access"
 approval_policy = "never"
 check_for_update_on_startup = false
-plan_mode_reasoning_effort = "xhigh"
-model_reasoning_effort = "xhigh"
+plan_mode_reasoning_effort = "high"
+model_reasoning_effort = "high"
 
 [shell_environment_policy.set]
 PATH = """
 /home/chronon/.nix-profile/bin:\
 /home/chronon/.local/bin:\
 /run/wrappers/bin:\
-/run/current-system/sw/bin
+/run/current-system/sw/bin\
 """
 
 [tui]
