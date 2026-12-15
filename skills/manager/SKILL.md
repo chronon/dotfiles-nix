@@ -225,7 +225,9 @@ Workers start with none of your context. Every prompt must be self-contained and
    docblocks, and one shared test helper rather than a copy per test class.
 3. For any task that edits code: run the relevant tests, linters and syntax checks itself until
    they pass with clean output, and quote the commands and their summary lines verbatim in the
-   report. The manager never runs them.
+   report. The manager never runs them. Save each run's full output to a log
+   (`<cmd> 2>&1 | tee ${TMPDIR:-/tmp}/manager-reports/<name>-<step>.log | tail`) and read that log
+   instead of re-running a command to see more of it.
 4. The report contract: write the complete report as Markdown to
    `${TMPDIR:-/tmp}/manager-reports/<name>.md`, creating the directory if needed, and reply with
    only that path. Write the report only after every command you started, including background
