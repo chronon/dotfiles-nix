@@ -227,7 +227,9 @@ Workers start with none of your context. Every prompt must be self-contained and
    they pass with clean output, and quote the commands and their summary lines verbatim in the
    report. The manager never runs them. Save each run's full output to a log
    (`<cmd> 2>&1 | tee ${TMPDIR:-/tmp}/manager-reports/<name>-<step>.log | tail`) and read that log
-   instead of re-running a command to see more of it.
+   instead of re-running a command to see more of it. Run them in the foreground, raising the
+   command timeout as needed; never in the background, because a worker parked on a background
+   command can sit idle until a completion notice that may never arrive.
 4. The report contract: write the complete report as Markdown to
    `${TMPDIR:-/tmp}/manager-reports/<name>.md`, creating the directory if needed, and reply with
    only that path. Write the report only after every command you started, including background
