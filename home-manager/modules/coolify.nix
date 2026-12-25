@@ -1,20 +1,20 @@
 { pkgs, ... }:
 
 let
-  version = "1.11.0";
+  version = "1.12.0";
   # sha256 values are copied from the release's checksums.txt
   platforms = {
     aarch64-darwin = {
       name = "darwin_arm64";
-      sha256 = "4a3e4b8ec28d4f7e982bcf615012836699e94662f72e5a10c6a0a634ce254c32";
+      sha256 = "aadf1abab4ea1490879c0b9c75383dbd39eba4d6a7dd47f7286b376ef57e56e8";
     };
     aarch64-linux = {
       name = "linux_arm64";
-      sha256 = "120fa4d5878d4f2a8aec47eaf2be264abf9d4b1dbc786e6c8af6b9e355440719";
+      sha256 = "0224e988575f5085d307512c0ef4ec5e051c2c2c9191e299e5e6ec36315f6c2e";
     };
     x86_64-linux = {
       name = "linux_amd64";
-      sha256 = "c64ed02675de97afa265adadef349f15bcedbd1e52a30a8be70e50d9c649a517";
+      sha256 = "3caf8efa734834edab02f9f2c10318c02d0d4539e5c93630cc426a4038a03840";
     };
   };
   platform = platforms.${pkgs.stdenv.hostPlatform.system};
